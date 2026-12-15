@@ -1,7 +1,6 @@
-"""Native Word reports and structured input for the local spreadsheet renderer."""
-import os, json, subprocess, sys, shutil, zipfile
-from pathlib import Path
-from decimal import Decimal
+"""Word and Excel report export."""
+import zipfile
+from datetime import date
 from docx import Document
 from docx.shared import Pt, Inches, RGBColor
 from docx.oxml import OxmlElement
@@ -121,22 +120,65 @@ def workbooks(b,r,z):
             [[d['id'],d['name'],m['number'],m['court'],m['stage'],m['date'] or None,m['status']] for d in b['documents'] for m in [r['docs'][d['id']]]])]))
     return out
 
-def deliver(folder,b,r,z):
-    word(folder,b,r,z)
-    node_root=Path.home()/'.cache/codex-runtimes/codex-primary-runtime/dependencies/node'
-    exe=node_root/'bin'/('node.exe' if os.name=='nt' else 'node')
-    script=Path(__file__).with_name("sheets.mjs")
-    data=workbooks(b,r,z)
-    payload=json.dumps(data,ensure_ascii=False,allow_nan=False)
-    node=str(exe) if exe.exists() else shutil.which("node")
-    if not node:
-        raise RuntimeError("完整导出需 Codex Node 运行时。可先用 report --core")
-    p=subprocess.run([node,str(script.resolve()),str(folder.resolve()),str(node_root.resolve())],input=payload.encode('utf8'),capture_output=True,timeout=300)
-    if p.returncode:
-        raise RuntimeError("Excel 未完成 "+p.stderr.decode('utf8','replace')[-1200:])
-    for name in DOCS+BOOKS:
-        if name in BOOKS:
-            (folder/(name+".inspect.ndjson")).unlink(missing_ok=True)
-        with zipfile.ZipFile(folder/name) as pkg:
-            if pkg.testzip():
-                raise ValueError("导出文件损坏 "+name)
+def excel(folder, books):
+    from openpyxl import Workbook
+    from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter
+
+    for book in books:
+        workbook = Workbook()
+        workbook.remove(workbook.active)
+        for spec in book["tabs"]:
+            sheet = workbook.create_sheet(spec["name"])
+            sheet.sheet_view.showGridLines = False
+            sheet.freeze_panes = "C6"
+            sheet.column_dimensions["A"].width = 3
+            sheet["B2"] = spec["title"]
+            sheet["B2"].font = Font(name="Calibri", size=14, bold=True, color="233B50")
+            sheet["B3"] = spec["name"]
+            sheet.row_dimensions[2].height = 23
+            fields = spec["fields"]
+            for column, (field, width) in enumerate(zip(fields, spec["widths"]), 2):
+                sheet.column_dimensions[get_column_letter(column)].width = width
+                header = sheet.cell(5, column, field)
+                header.font = Font(bold=True, color="203748")
+                header.fill = PatternFill("solid", fgColor="F2F2F2")
+                header.alignment = Alignment(horizontal="center")
+                sheet.cell(2, column).border = Border(bottom=Side(style="thin", color="9BB8CA"))
+            rows = spec["rows"] or [["本批未列此类条目"]]
+            for index, row in enumerate(rows, 6):
+                for column, value in enumerate(row, 2):
+                    cell = sheet.cell(index, column)
+                    field = fields[column - 2]
+                    if value and field == "裁判日期":
+                        cell.value = date.fromisoformat(value)
+                        cell.number_format = "yyyy-mm-dd"
+                    elif isinstance(value, str):
+                        value = ILLEGAL_CHARACTERS_RE.sub(" ", value)
+                        if len(value.encode("utf-16-le")) // 2 > 32000:
+                            raise ValueError("请拆分过长摘要")
+                        cell.value = value
+                        cell.data_type = "s"
+                    else:
+                        cell.value = value
+                    cell.font = Font(color="203748")
+                    cell.alignment = Alignment(vertical="center", wrap_text=True)
+                    if index % 2:
+                        cell.fill = PatternFill("solid", fgColor="F2F7FA")
+                if spec["name"] == "金额变化" and spec["rows"]:
+                    sheet[f"G{index}"] = f"=F{index}-E{index}"
+                    for column in "EFG":
+                        cell = sheet[f"{column}{index}"]
+                        cell.number_format = "#,##0.00;[Red](#,##0.00);0.00"
+                        cell.alignment = Alignment(horizontal="right", vertical="center")
+        workbook.save(folder / book["file"])
+
+
+def deliver(folder, b, r, z):
+    word(folder, b, r, z)
+    excel(folder, workbooks(b, r, z))
+    for name in DOCS + BOOKS:
+        with zipfile.ZipFile(folder / name) as package:
+            if package.testzip():
+                raise ValueError("导出文件损坏 " + name)

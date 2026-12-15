@@ -38,7 +38,7 @@ python -X utf8 -B "<技能目录>/scripts/anmai.py" prepare "<文件或目录>" 
 
 ## 4　校验交付
 
-用同一个 Python 依次运行以下命令。match 按主体、行为、客体提出候选，先审查口径、时点和证据再决定是否配对。check 显示未解决项。对照原文修复错误，保留确实不能确认的事项。禁止通过虚构引文、缩减请求清单、删除相反证据或改变未知状态来通过校验。完整导出使用 Codex 附带的 Python（python-docx）、Node 和 @oai/artifact-tool。先核对 [复杂情形及交付](references/verification.md)。
+用同一个 Python 依次运行以下命令。match 按主体、行为、客体提出候选，先审查口径、时点和证据再决定是否配对。check 显示未解决项。对照原文修复错误，保留确实不能确认的事项。禁止通过虚构引文、缩减请求清单、删除相反证据或改变未知状态来通过校验。完整导出使用 Python 及其 python-docx、openpyxl 库。先核对 [复杂情形及交付](references/verification.md)。
 
 ```text
 python -X utf8 -B "<技能目录>/scripts/anmai.py" match "<工作目录>"
