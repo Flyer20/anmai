@@ -1,4 +1,0 @@
-interface:
-  display_name: "案脉｜关联裁判比对与影响追踪"
-  short_description: "对照同案不同审级和关联案件的事实认定、证据采信与判项，追踪改判影响"
-  default_prompt: "请用 $anmai 比对这批裁判文书，逐项列明事实与判项变化、跨案冲突线索和可能受影响的引用，并附原文位置。"
