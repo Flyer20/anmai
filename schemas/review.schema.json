@@ -1,0 +1,536 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "案脉裁判核读记录",
+  "type": "object",
+  "properties": {
+    "bundle_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "enum": [
+        "全案",
+        "定向",
+        "单件摘录"
+      ]
+    },
+    "docs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "case": {
+            "type": "string",
+            "minLength": 1
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1
+          },
+          "court": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stage": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "case",
+          "number",
+          "court",
+          "stage",
+          "date",
+          "status"
+        ]
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "read": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "limits": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "read",
+          "requests",
+          "orders",
+          "limits"
+        ]
+      }
+    },
+    "items": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "pattern": "^D[0-9]+\\.[1-9][0-9]*$"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 4
+          },
+          "kind": {
+            "enum": [
+              "事实",
+              "陈述",
+              "证据",
+              "说理",
+              "判项",
+              "争点",
+              "上诉",
+              "程序",
+              "费用",
+              "诉请",
+              "理由",
+              "法条"
+            ]
+          },
+          "role": {
+            "enum": [
+              "本院",
+              "转述",
+              "当事人",
+              "其他"
+            ]
+          },
+          "speaker": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": "string",
+                "minLength": 1
+              },
+              "object": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cutoff": {
+                "type": "string",
+                "minLength": 1
+              },
+              "currency": {
+                "const": "CNY"
+              }
+            },
+            "required": [
+              "subject",
+              "action",
+              "object",
+              "scope",
+              "cutoff"
+            ]
+          },
+          "money": {
+            "type": "string",
+            "minLength": 1
+          },
+          "time": {
+            "type": "string"
+          },
+          "finding": {
+            "enum": [
+              "确认",
+              "否定",
+              "证据不足",
+              "未审查",
+              "主张",
+              "转述",
+              "附条件",
+              "部分确认",
+              "待核"
+            ]
+          }
+        },
+        "required": [
+          "at",
+          "quote",
+          "kind",
+          "role",
+          "speaker",
+          "value",
+          "key"
+        ]
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "string",
+            "minLength": 1
+          },
+          "b": {
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "一致",
+              "维持",
+              "补充",
+              "变更",
+              "撤销",
+              "纠正说理",
+              "采信变化",
+              "冲突线索",
+              "口径不同",
+              "待核",
+              "陈述差异",
+              "明确回应",
+              "合并回应",
+              "部分回应",
+              "未定位回应",
+              "未见记载"
+            ]
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          },
+          "via": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "comparable": {
+            "type": "boolean"
+          },
+          "compare_money": {
+            "type": "boolean"
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "result",
+          "why"
+        ]
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "pattern": "^D[0-9]+\\.[1-9][0-9]*$"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 4
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "二审",
+              "再审",
+              "重审",
+              "再审审查",
+              "后续程序",
+              "关联",
+              "引用"
+            ]
+          }
+        },
+        "required": [
+          "at",
+          "quote",
+          "from",
+          "to",
+          "why",
+          "kind"
+        ]
+      }
+    },
+    "relies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "pattern": "^D[0-9]+\\.[1-9][0-9]*$"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 4
+          },
+          "base": {
+            "type": "string",
+            "minLength": 1
+          },
+          "used": {
+            "type": "string",
+            "minLength": 1
+          },
+          "basis": {
+            "enum": [
+              "核心",
+              "共同"
+            ]
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "at",
+          "quote",
+          "base",
+          "used",
+          "basis",
+          "why"
+        ]
+      }
+    },
+    "external": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "pattern": "^D[0-9]+\\.[1-9][0-9]*$"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 4
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "采用线索",
+              "提及",
+              "否定",
+              "转述"
+            ]
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "at",
+          "quote",
+          "number",
+          "kind",
+          "why"
+        ]
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "pattern": "^D[0-9]+\\.[1-9][0-9]*$"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 4
+          },
+          "canonical": {
+            "type": "string",
+            "minLength": 1
+          },
+          "alias": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "at",
+          "quote",
+          "canonical",
+          "alias",
+          "why"
+        ]
+      }
+    },
+    "exceptions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "balances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "plus": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "minus": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "expected": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "plus",
+          "expected",
+          "why"
+        ]
+      }
+    },
+    "summary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "text",
+          "refs"
+        ]
+      },
+      "minItems": 1
+    },
+    "pending": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "bundle_hash",
+    "title",
+    "scope",
+    "docs",
+    "coverage",
+    "items",
+    "pairs",
+    "relations",
+    "relies",
+    "external",
+    "entities",
+    "exceptions",
+    "balances",
+    "summary",
+    "pending"
+  ]
+}
